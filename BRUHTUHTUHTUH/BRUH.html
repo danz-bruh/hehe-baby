@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Choose Your Day ✨</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      text-align: center;
+      transition: background 0.6s ease;
+      background: linear-gradient(135deg, #1e1e2f, #2c2c54);
+      overflow: hidden;
+    }
+
+    /* OCEAN PARK THEME */
+    body.ocean {
+      background: linear-gradient(135deg, #021b79, #0575e6, #00c6ff);
+    }
+
+    /* STAR CITY THEME */
+    body.starcity {
+      background: linear-gradient(135deg, #3a0ca3, #7209b7, #f72585);
+    }
+
+    .container {
+      max-width: 650px;
+      padding: 20px;
+      z-index: 2;
+      position: relative;
+      border-radius: 18px;
+      border: 2px solid rgba(255,255,255,0.2);
+      background: rgba(0,0,0,0.15);
+      backdrop-filter: blur(6px);
+      transition: box-shadow 0.5s ease, border 0.5s ease;
+    }
+
+    body.ocean .container {
+      border: 2px solid rgba(0, 198, 255, 0.8);
+      box-shadow: 0 0 20px rgba(0, 198, 255, 0.6), 0 0 50px rgba(5, 117, 230, 0.4);
+    }
+
+    body.starcity .container {
+      border: 2px solid rgba(247, 37, 133, 0.8);
+      box-shadow: 0 0 20px rgba(247, 37, 133, 0.6), 0 0 50px rgba(114, 9, 183, 0.4);
+    }
+
+    button {
+      padding: 15px 25px;
+      margin: 10px;
+      border: none;
+      border-radius: 15px;
+      font-size: 18px;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    button:hover { transform: scale(1.05); }
+
+    .blue { background-color: #3498db; }
+    .purple { background-color: #9b59b6; }
+
+    .hidden { display: none; }
+
+    #confirmation {
+      margin-top: 20px;
+      font-size: 18px;
+      color: #ffd166;
+      white-space: pre-line;
+    }
+
+    #backBtn {
+      position: fixed;
+      top: 15px;
+      left: 15px;
+      background: rgba(255,255,255,0.15);
+      color: white;
+      border-radius: 12px;
+      font-size: 14px;
+      padding: 10px 12px;
+      z-index: 1000;
+      transition: all 0.2s ease;
+    }
+
+    #backBtn:hover {
+      box-shadow: 0 0 12px #9b59b6, 0 0 25px #3498db;
+      transform: scale(1.08);
+      background: rgba(255,255,255,0.25);
+    }
+
+    #dateGrid {
+      margin-top: 15px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+      gap: 8px;
+      max-height: 300px;
+      overflow-y: auto;
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.05);
+    }
+
+    .dateBtn {
+      background: rgba(255,255,255,0.15);
+      color: white;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+    }
+
+    .dateBtn:hover {
+      background: rgba(255,255,255,0.3);
+    }
+
+    #confetti {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      animation: fall 3s linear infinite;
+    }
+
+    @keyframes fall {
+      to { transform: translateY(100vh) rotate(360deg); }
+    }
+
+    /* FLOATING FISH */
+    .fish {
+      position: fixed;
+      font-size: 24px;
+      animation: swim 10s linear infinite;
+      opacity: 0.8;
+      pointer-events: none;
+    }
+
+    @keyframes swim {
+      0% { transform: translateX(-10vw); }
+      100% { transform: translateX(110vw); }
+    }
+
+    /* FIREWORKS */
+    .firework {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      animation: explode 1.2s ease-out forwards;
+      pointer-events: none;
+    }
+
+    @keyframes explode {
+      0% { transform: scale(0); opacity: 1; }
+      100% { transform: scale(15); opacity: 0; }
+    }
+
+  
+    /* OUTER BACKGROUND NEON GLOW */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.7;
+      background: radial-gradient(circle at center, rgba(255,255,255,0.08), transparent 60%);
+      transition: all 0.6s ease;
+    }
+
+    body.ocean::before {
+      background: radial-gradient(circle at center, rgba(0,198,255,0.25), rgba(5,117,230,0.15), transparent 65%);
+      box-shadow: inset 0 0 120px rgba(0,198,255,0.25);
+    }
+
+    body.starcity::before {
+      background: radial-gradient(circle at center, rgba(247,37,133,0.25), rgba(114,9,183,0.18), transparent 65%);
+      box-shadow: inset 0 0 120px rgba(247,37,133,0.25);
+    }
+
+</style>
+</head>
+<body>
+
+  <button id="backBtn" class="hidden">Back</button>
+
+  <audio id="bgm" loop>
+    <source src="littleroot-town.mp3" type="audio/mpeg" />
+  </audio>
+
+  <audio id="popupSound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8c8a73467.mp3?filename=notification-2-269292.mp3"></audio>
+
+  <div class="container">
+
+    <div id="step1">
+      <h2>HELLO, I KNOW YOU'VE BEEN STRESSIN SO BAD FOR THE PAST FEW WEEKS AND I'D LIKE YOU TO CHOOSE SOMETHING MUNA HEHEHEHE</h2>
+      <button onclick="goToChoices()">Continue ➡️</button>
+    </div>
+
+    <div id="step2" class="hidden">
+      <h2>Choose your vibe ✨</h2>
+      <button class="blue" onclick="chooseOcean()">🌊🐟</button>
+      <button class="purple" onclick="chooseStarCity()">🎡🎢</button>
+    </div>
+
+    <div id="result" class="hidden">
+      <h2 id="resultText"></h2>
+      <h3>Pick a date 💌</h3>
+      <div id="dateGrid"></div>
+      <div id="confirmation"></div>
+    </div>
+
+  </div>
+
+  <div id="confetti"></div>
+
+  <script>
+  document.addEventListener('DOMContentLoaded', function() {
+    let chosenPlace = '';
+    const backBtn = document.getElementById('backBtn');
+    const bgm = document.getElementById('bgm');
+
+    function goToChoices() {
+      document.getElementById('step1').classList.add('hidden');
+      document.getElementById('step2').classList.remove('hidden');
+      bgm.volume = 0.4;
+      bgm.play().catch(()=>{});
+    }
+
+    function chooseOcean() {
+      chosenPlace = 'Manila Ocean Park';
+      document.body.classList.add('ocean');
+      document.body.classList.remove('starcity');
+      clearFireworks();
+      spawnFish();
+      showResult('WE ARE GOING TO MANILA OCEAN PARK!! 🌊🐟');
+    }
+
+    function chooseStarCity() {
+      chosenPlace = 'Star City';
+      document.body.classList.add('starcity');
+      document.body.classList.remove('ocean');
+      clearFish();
+      spawnFireworks();
+      showResult('WE ARE GOING TO STAR CITY!! 🎡🎢');
+    }
+
+    function showResult(text) {
+      document.getElementById('step2').classList.add('hidden');
+      document.getElementById('result').classList.remove('hidden');
+      document.getElementById('resultText').innerText = text;
+      generateDates();
+      launchConfetti();
+      backBtn.classList.remove('hidden');
+    }
+
+    function goBack() {
+      document.getElementById('result').classList.add('hidden');
+      document.getElementById('step2').classList.remove('hidden');
+      document.getElementById('confirmation').innerText = '';
+      document.getElementById('dateGrid').innerHTML = '';
+      backBtn.classList.add('hidden');
+      document.body.classList.remove('ocean','starcity');
+      clearFish();
+      clearFireworks();
+    }
+
+    backBtn.addEventListener('click', goBack);
+
+    function spawnFish() {
+      clearFish();
+      for (let i = 0; i < 6; i++) {
+        const fish = document.createElement('div');
+        fish.className = 'fish';
+        fish.innerText = '🐟';
+        fish.style.top = Math.random() * 80 + 'vh';
+        fish.style.animationDuration = (6 + Math.random() * 5) + 's';
+        fish.style.fontSize = (20 + Math.random() * 20) + 'px';
+        document.body.appendChild(fish);
+      }
+    }
+
+    function clearFish() {
+      document.querySelectorAll('.fish').forEach(f => f.remove());
+    }
+
+    function spawnFireworks() {
+      clearFireworks();
+      for (let i = 0; i < 12; i++) {
+        const fw = document.createElement('div');
+        fw.className = 'firework';
+        fw.style.left = Math.random() * 100 + 'vw';
+        fw.style.top = Math.random() * 70 + 'vh';
+        fw.style.background = `hsl(${Math.random()*360},100%,60%)`;
+        fw.style.animationDuration = (0.8 + Math.random()) + 's';
+        document.body.appendChild(fw);
+      }
+    }
+
+    function clearFireworks() {
+      document.querySelectorAll('.firework').forEach(f => f.remove());
+    }
+
+    function generateDates() {
+      const grid = document.getElementById('dateGrid');
+      grid.innerHTML = '';
+
+      const start = new Date('2026-05-01');
+      const end = new Date('2026-06-30');
+
+      for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+        const btn = document.createElement('button');
+        btn.className = 'dateBtn';
+        btn.innerText = d.toDateString().slice(4,10);
+        btn.onclick = () => selectDate(new Date(d));
+        grid.appendChild(btn);
+      }
+    }
+
+    function selectDate(date) {
+      const formatted = date.toDateString();
+
+      document.getElementById('confirmation').innerText =
+        `YAY!! It's a date 💖\n\nSee you on ${formatted} at ${chosenPlace}!!\n\nDon't be late ah 😌`;
+
+      const sound = document.getElementById('popupSound');
+      sound.currentTime = 0;
+      sound.play().catch(() => {});
+    }
+
+    function launchConfetti() {
+      const confettiContainer = document.getElementById('confetti');
+      confettiContainer.innerHTML = '';
+      for (let i = 0; i < 100; i++) {
+        const piece = document.createElement('div');
+        piece.classList.add('confetti-piece');
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.backgroundColor = `hsl(${Math.random()*360}, 100%, 50%)`;
+        piece.style.animationDuration = (Math.random() * 3 + 2) + 's';
+        confettiContainer.appendChild(piece);
+      }
+    }
+
+    window.goToChoices = goToChoices;
+    window.chooseOcean = chooseOcean;
+    window.chooseStarCity = chooseStarCity;
+  });
+  </script>
+</body>
+</html>
